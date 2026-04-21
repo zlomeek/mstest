@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+
+public class Kosc
+{
+   
+    public static int LiczbaInstancji = 0;
+
+  
+    public static readonly string[] NazwyPlikow = {
+        "kosc0.png", "kosc1.png", "kosc2.png", "kosc3.png",
+        "kosc4.png", "kosc5.png", "kosc6.png"
+    };
+
+  
+    private static readonly string[] Slownie = {
+        "zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć"
+    };
+
+    private static readonly Random rng = new Random();
+
+   
+    public int Oczka;
+    public int IdPliku;
+    public bool Dostepna;
+
+    
+    public Kosc(int wartosc)
+    {
+        if (wartosc < 1 || wartosc > 6)
+            wartosc = 0;
+
+        Oczka = wartosc;
+        IdPliku = wartosc;
+        Dostepna = true;
+        LiczbaInstancji++;
+    }
+
+    public Kosc()
+    {
+        Oczka = rng.Next(1, 7);
+        IdPliku = Oczka;
+        Dostepna = true;
+        LiczbaInstancji++;
+    }
+  
+    public void Rzut()
+    {
+        if (Dostepna)
+        {
+            Oczka = rng.Next(1, 7);
+            IdPliku = Oczka;
+        }
+    }
+    public void Zablokuj()
+    {
+        Dostepna = false;
+    }
+
+ 
+    public string OczkaSłownie()
+    {
+        return Slownie[Oczka];
+    }
+
+    public string NazwaPliku()
+    {
+        return NazwyPlikow[IdPliku];
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+
+        Console.WriteLine("CZĘŚĆ 1 — Tworzenie dwóch obiektów klasy Kosc");
+
+        int wejscie = 0;
+        Console.Write("Podaj wartość kości (1-6): ");
+        if (!int.TryParse(Console.ReadLine(), out wejscie))
+            wejscie = 0;
+
+        Kosc k1 = new Kosc(wejscie);
+        Console.WriteLine($"\nObiekt 1 (konstruktor jednoargumentowy):");
+        Console.WriteLine($"  Liczba instancji klasy: {Kosc.LiczbaInstancji}");
+        Console.WriteLine($"  Liczba oczek (cyfra):   {k1.Oczka}");
+        Console.WriteLine($"  Liczba oczek (słownie): {k1.OczkaSłownie()}");
+        Console.WriteLine($"  Plik graficzny:         {k1.NazwaPliku()}");
+
+      
+        Kosc k2 = new Kosc();
+        Console.WriteLine($"\nObiekt 2 (konstruktor bezargumentowy — losowanie):");
+        Console.WriteLine($"  Liczba instancji klasy: {Kosc.LiczbaInstancji}");
+        Console.WriteLine($"  Liczba oczek (cyfra):   {k2.Oczka}");
+        Console.WriteLine($"  Liczba oczek (słownie): {k2.OczkaSłownie()}");
+        Console.WriteLine($"  Plik graficzny:         {k2.NazwaPliku()}");
+
+        Console.WriteLine("CZĘŚĆ 2 — Siedem kości, szukanie sumy równej 28");
+
+        const int DocelowaSuma = 28;
+        Kosc[] kosci = new Kosc[7];
+        for (int i = 0; i < 7; i++)
+            kosci[i] = new Kosc();
+
+        int liczbaIteracji = 0;
+
+        while (true)
+        {
+            int suma = 0;
+            foreach (var k in kosci)
+                suma += k.Oczka;
+
+            liczbaIteracji++;
+
+            if (suma == DocelowaSuma)
+            {
+                Console.WriteLine($"\nSuma oczek = {suma} (równa {DocelowaSuma}) ✓");
+                Console.WriteLine($"Warunek spełniony po {liczbaIteracji} iteracji(ach).");
+                Console.Write("Wartości kości: ");
+                foreach (var k in kosci)
+                    Console.Write(k.Oczka + " ");
+                Console.WriteLine();
+                break;
+            }
+            else
+            {
+                Console.WriteLine($"Iteracja {liczbaIteracji}: suma = {suma} ≠ {DocelowaSuma}, losuję ponownie...");
+                foreach (var k in kosci)
+                    k.Rzut();
+            }
+        }
+    }
+}

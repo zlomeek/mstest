@@ -1,0 +1,27 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+[TestClass]
+public class KoscTests
+{
+
+    [TestMethod]
+    public void Rzut_ZakresOd1Do6()
+    {
+        Kosc kosc = new Kosc();
+        for (int i = 0; i < 1000; i++)
+        {
+            kosc.Rzut();
+            Assert.IsTrue(kosc.Oczka >= 1 && kosc.Oczka <= 6);
+        }
+    }
+
+  
+    [TestMethod]
+    public void Rzut_KoscZablokowana()
+    {
+        Kosc kosc = new Kosc(3);
+        kosc.Zablokuj();
+        kosc.Rzut();
+        Assert.AreEqual(3, kosc.Oczka);
+    }
+}
